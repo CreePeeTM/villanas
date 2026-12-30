@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="hu">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f1e7">
+<title>Villanás — Fotófülke</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#221e1a;--red:#aa231b;--paper:#f5f1e7}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px Arial,sans-serif}
+body:after{content:'';position:fixed;inset:0;pointer-events:none;opacity:.055;background:url("data:image/svg+xml,%3Csvg viewBox='0 0 170 170' xmlns='http://www.w3.org/2000/svg' width='170'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23000' filter='url(%23n)' d='M0 0h170v170H0z'/%3E%3C/svg%3E")}
+[hidden]{display:none!important}
+main{width:min(90%,1440px);margin:auto;min-height:100svh;display:flex;flex-direction:column}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{height:83px;border-bottom:1px solid}
+footer{border-top:1px solid;padding:21px 0}
+small,footer,.tag{font: bold 12px 'Courier New',monospace;text-transform:uppercase;letter-spacing:.11em}
+.logo{display:flex;align-items:center;gap:10px;font:bold italic 30px Georgia,serif;letter-spacing:-2px}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.logo svg{width:38px;height:38px;color:var(--red);stroke-width:2.6}
+button,a{cursor:pointer;color:inherit;font:inherit;background:none;border:none;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:46px;padding:8px;touch-action:manipulation}
+button:hover{color:var(--red)}
+.primary{background:var(--red);color:white;border-radius:50px;padding:20px 30px;font-weight:bold;font-size:18px;gap:24px;transition:.2s}
+.primary:hover{background:#841811;color:white;transform:translateY(-2px)}
+button:disabled{opacity:.6;cursor:wait}
+#home{flex:1;display:grid;grid-template-columns:52% 48%;align-items:center;padding:5vh 3%}
+.tag{color:var(--red);display:flex;align-items:center;gap:12px}
+.tag:before{content:'';width:36px;border-top:2px solid}
+h1,h2{font:normal min(10.6vw,166px)/.86 'Times New Roman',serif;letter-spacing:-.081em;margin:.23em 0}
+em{color:var(--red);padding-right:.1em}
+p{font-size:clamp(16px,1.35vw,22px);line-height:1.5;margin:0 0 30px}
+#art{position:relative;width:min(34vw,41svh,510px);aspect-ratio:.59;justify-self:center}
+.strip{width:48%;background:#fffcf4;position:absolute;padding:2.2% 2.2% 0;box-shadow:1px 2px 3px #24170744,4px 12px 20px #37260f33,10px 24px 50px #41280420;transform:rotate(-12deg);left:3%;top:0;transition:.5s}
+.strip+div{transform:rotate(10deg);left:49%;top:5%}
+#art:hover .strip:first-child{transform:rotate(-15deg)}
+#art:hover .strip:last-child{transform:rotate(13deg)}
+.strip i{display:block;aspect-ratio:4/3;background:url(booth.jpg) 0 var(--y)/200% 400%;margin-bottom:3%}
+.strip+div i{background-position:100% var(--y)}
+.strip b{display:block;text-align:center;font: bold italic min(2vw,2.5svh,30px) Georgia;letter-spacing:-.06em;padding:3% 0 6%}
+#studio,#end{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:18px;padding:18px 0}
+#frame{position:relative;width:min(100%,max(250px,calc((100svh - 365px)*1.333)),84svh,1024px);aspect-ratio:4/3;background:#111;overflow:hidden}
+video{display:none}
+canvas{display:block;width:100%}
+#number{position:absolute;inset:0;display:grid;place-items:center;color:white;font:italic min(37vw,32svh) Georgia;text-shadow:0 4px 30px #0006}
+#flash{position:absolute;inset:0;opacity:0;background:white}
+#slots{display:flex;gap:6px}
+#slots i{width:min(17vw,80px);aspect-ratio:4/3;border:1px dashed #888;display:grid;place-items:center;font:13px monospace;background-size:cover}
+#end img{height:min(60svh,125vw);box-shadow:0 9px 28px #34200033}
+#end .row{flex-wrap:wrap;justify-content:center}
+#err{font-size:15px;max-width:380px;color:var(--red);margin:14px 0}
+#bars{height:18px;width:94px;background:repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 4px,currentColor 4px 5px,transparent 5px 7px,currentColor 7px 11px,transparent 11px 14px)}
+@media(max-width:740px) and (orientation:portrait){
+header{height:62px}.logo{font-size:25px}.logo svg{width:30px}
+small,footer,.tag{font-size:10px}footer{padding:14px 0;letter-spacing:0}
+#home{display:flex;flex-direction:column-reverse;justify-content:center;gap:4svh;text-align:center;padding:4svh 0 3svh}
+#art{width:min(52vw,25svh)}.strip b{font-size:min(3vw,1.5svh)}
+h1{font-size:min(16vw,9svh);margin:0 0 15px}
+.tag,#bars{display:none}
+p{font-size:15px;margin-bottom:18px}.primary{padding:16px 24px;font-size:16px}
+}
+@media(max-height:540px) and (orientation:landscape){
+header{height:52px}footer{display:none}h1{font-size:15vh}#home{padding:10px}p{margin-bottom:10px}
+#studio,#end{display:grid;grid-template-columns:55% 40%;justify-items:center;gap:6px}
+#frame,#end img{grid-row:1/5;width:auto;height:68svh;max-width:100%}
+#frame{height:auto;width:min(90svh,100%)}#slots i{width:7vw}.primary{padding:10px 18px;font-size:15px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<main>
+<header><div class="logo"><svg viewBox="0 0 32 32"><path d="M16 1v30M1 16h30M3 8l26 16M8 3l16 26M3 24L29 8M8 29L24 3"/></svg>Villanás</div>
+<div class="row"><small>Fotófülke</small><button id="full" aria-label="Teljes képernyő"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button></div></header>
+<section id="home"><div><div class="tag">Fekete-fehér sorozat</div>
+<h1>Négy kép.<br><em>Egy csík.</em></h1>
+<p>Minden kép előtt 3 másodperced van.<br>A negyediknél már úgyis röhögtök.</p>
+<button class="primary" id="start"><svg viewBox="0 0 24 24"><path d="M2 7h5l2-3h6l2 3h5v13H2Z"/><circle cx="12" cy="13" r="4"/></svg>Kamera indítása</button><p role="alert" id="err"></p></div>
+<div id="art" aria-hidden="true"></div></section>
+<section id="studio" hidden>
+<small id="status" aria-live="polite"></small>
+<div id="frame"><video muted playsinline></video><canvas width="640" height="480"></canvas><div id="number"></div><div id="flash"></div></div>
+<div id="slots"></div><div class="row"><button id="back">Kilépés</button><button id="shoot" class="primary">Fotózás</button><button id="swap" aria-label="Kameraváltás"><svg viewBox="0 0 24 24"><path d="M3 10a9 9 0 0 1 16-4l2 3m0-6v6h-6M21 14a9 9 0 0 1-16 4l-2-3m0 6v-6h6"/></svg></button></div>
+</section>
+<section id="end" hidden><small>Elkészült a fotócsík!</small><img alt="A négy elkészült fénykép"><div class="row"><button id="again">Új sorozat</button><a id="save" class="primary">Letöltés ↓</a><button id="share" hidden>Megosztás</button></div></section>
+<footer><span>04 kép &nbsp; / &nbsp; 03 mp</span><div id="bars"></div><span>A képek a készülékeden maradnak</span></footer>
+</main>
+<script src="app.js"></script>
+</html>
