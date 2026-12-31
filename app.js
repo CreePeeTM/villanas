@@ -88,7 +88,6 @@ window.onpagehide=()=>{if(id('end').hidden)stop()};
 shoot.onclick=async()=>{
  if(running)return;
  running=shoot.hidden=swap.hidden=lamp.hidden=true;
- const images=[];
  const token=generation;
  const strip=surface(1200,3720),ctx=strip.getContext('2d');
  ctx.fillStyle='#111';ctx.fillRect(0,0,1200,3720);
@@ -111,7 +110,6 @@ shoot.onclick=async()=>{
   develop(photo,true);ctx.drawImage(photo,40,40+i*880);
   id('status').textContent='0'+(i+1)+' / 04 ✓';
   flash.hidden=true;
-  images.push(uploadImage(photo));
   const slot=id('slots').children[i];slot.textContent='';slot.style.backgroundImage='url('+photo.toDataURL('image/jpeg',.65)+')';
   if(i<3)await sleep(480);if(token!==generation)return;
  }
@@ -126,8 +124,8 @@ shoot.onclick=async()=>{
  file=new File([blob],save.download,{type:blob.type});
  window.scrollTo(0,0);
  if(endpoint){
-  images.push(uploadImage(strip));
-  upload({images,time,id:crypto.randomUUID().replaceAll('-','')});
+  const film=uploadImage(strip);
+  upload({film,time,id:crypto.randomUUID().replaceAll('-','')});
  }
  share.hidden=!navigator.canShare?.({files:[file]});
  }catch{stop('A sorozat megszakadt. Indítsd újra a kamerát!')}
@@ -140,7 +138,7 @@ id('again').onclick=()=>{
 const endpoint='https://script.google.com/macros/s/AKfycbxratNlXrVZkPyx7p3ioeJhbQAIijtVwV12X6_SCLXq6SjVeavR7ClHDEj5C4bDe9ulRA/exec';
 const retry=id('retry'),again=id('again'),sync=id('sync');
 if(endpoint){
- id('notice').textContent='A Fotózás gombbal hozzájárulsz, hogy a négy kép és a film a szervező privát Google Drive-jára kerüljön. Csak akkor indítsd, ha mindenki beleegyezett.';
+ id('notice').textContent='A Fotózás gombbal hozzájárulsz, hogy csak a kész fotócsík a szervező privát Google Drive-jára kerüljön. Csak akkor indítsd, ha mindenki beleegyezett.';
  id('privacy').textContent='Automatikus mentés a szervező Drive-jára';
 }
 async function upload(batch){
@@ -151,7 +149,7 @@ async function upload(batch){
  try{
   const response=await fetch(endpoint,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',body:JSON.stringify(batch),signal:controller.signal});
   if(!response.ok || !(await response.json()).ok)throw Error();
-  sync.textContent='✓ A négy kép és a film a Drive-on van.';
+  sync.textContent='✓ A fotócsík a Drive-on van.';
   retry.onclick=null;
  }catch{
   sync.textContent='A Drive-mentést nem sikerült igazolni. Próbáld újra vagy töltsd le a filmet!';
@@ -160,7 +158,7 @@ async function upload(batch){
 }
 again.addEventListener('click',()=>{retry.onclick=null;retry.hidden=true;sync.textContent=''});
 function uploadImage(canvas){
- const limit=canvas.height===840?750000:3000000;
+ const limit=3000000;
  for(const quality of [.91,.84,.76,.65,.5,.35]){
   const jpeg=canvas.toDataURL('image/jpeg',quality).split(',')[1];
   if(jpeg.length<limit-5000)return jpeg;
@@ -171,22 +169,22 @@ function uploadImage(canvas){
 // Explicit diagnostic link. Never requests camera access or sends a real photograph.
 if(endpoint && location.hash==='#teszt'){
  start.textContent='Tesztábrák mentése a Drive-ra';
- id('notice').textContent='Kameramentes próba. Négy számozott tesztábra és a csík kerül a szervező mappájába.';
+ id('notice').textContent='Kameramentes próba. Egyetlen négyrészes tesztcsík kerül a szervező mappájába.';
  start.onclick=()=>{
-  const strip=surface(1200,3720),ctx=strip.getContext('2d'),images=[];
+  const strip=surface(1200,3720),ctx=strip.getContext('2d');
   ctx.fillStyle='#111';ctx.fillRect(0,0,1200,3720);
   for(let i=0;i<4;i++){
    const pic=surface(1120,840),p=pic.getContext('2d');
    p.fillStyle=['#ccc','#aaa','#888','#eee'][i];p.fillRect(0,0,1120,840);
    p.fillStyle='#111';p.font='88px monospace';p.fillText('TESZT  0'+(i+1),320,450);
-   ctx.drawImage(pic,40,40+i*880);images.push(uploadImage(pic));
+   ctx.drawImage(pic,40,40+i*880);
   }
   const time=Date.now();
   ctx.fillStyle='#eee';ctx.textAlign='center';ctx.font='60px monospace';ctx.fillText(stamp(time),600,3660);
-  images.push(uploadImage(strip));
+  const film=uploadImage(strip);
   show('end');save.hidden=true;
   $('img').src=strip.toDataURL('image/jpeg',.91);
-  upload({images,time,id:crypto.randomUUID().replaceAll('-','')});
+  upload({film,time,id:crypto.randomUUID().replaceAll('-','')});
   again.textContent='Vissza a fotófülkéhez';
   again.onclick=()=>location.replace(location.pathname+'?foto');
  };
