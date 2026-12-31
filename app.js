@@ -111,7 +111,7 @@ shoot.onclick=async()=>{
   develop(photo,true);ctx.drawImage(photo,40,40+i*880);
   id('status').textContent='0'+(i+1)+' / 04 ✓';
   flash.hidden=true;
-  images.push(photo.toDataURL('image/jpeg',.91).split(',')[1]);
+  images.push(uploadImage(photo));
   const slot=id('slots').children[i];slot.textContent='';slot.style.backgroundImage='url('+photo.toDataURL('image/jpeg',.65)+')';
   if(i<3)await sleep(480);if(token!==generation)return;
  }
@@ -126,7 +126,7 @@ shoot.onclick=async()=>{
  file=new File([blob],save.download,{type:blob.type});
  window.scrollTo(0,0);
  if(endpoint){
-  images.push(strip.toDataURL('image/jpeg',.91).split(',')[1]);
+  images.push(uploadImage(strip));
   upload({images,time,id:crypto.randomUUID().replaceAll('-','')});
  }
  share.hidden=!navigator.canShare?.({files:[file]});
@@ -137,7 +137,7 @@ id('again').onclick=()=>{
  URL.revokeObjectURL(save.href);$('img').removeAttribute('src');file=null;show('home');
 };
 
-const endpoint='';
+const endpoint='https://script.google.com/macros/s/AKfycbxratNlXrVZkPyx7p3ioeJhbQAIijtVwV12X6_SCLXq6SjVeavR7ClHDEj5C4bDe9ulRA/exec';
 const retry=id('retry'),again=id('again'),sync=id('sync');
 if(endpoint){
  id('notice').textContent='A Fotózás gombbal hozzájárulsz, hogy a négy kép és a film a szervező privát Google Drive-jára kerüljön. Csak akkor indítsd, ha mindenki beleegyezett.';
@@ -159,3 +159,35 @@ async function upload(batch){
  }finally{clearTimeout(timeout);again.disabled=false}
 }
 again.addEventListener('click',()=>{retry.onclick=null;retry.hidden=true;sync.textContent=''});
+function uploadImage(canvas){
+ const limit=canvas.height===840?750000:3000000;
+ for(const quality of [.91,.84,.76,.65,.5,.35]){
+  const jpeg=canvas.toDataURL('image/jpeg',quality).split(',')[1];
+  if(jpeg.length<limit-5000)return jpeg;
+ }
+ throw Error('Túl nagy kép');
+}
+
+// Explicit diagnostic link. Never requests camera access or sends a real photograph.
+if(endpoint && location.hash==='#teszt'){
+ start.textContent='Tesztábrák mentése a Drive-ra';
+ id('notice').textContent='Kameramentes próba. Négy számozott tesztábra és a csík kerül a szervező mappájába.';
+ start.onclick=()=>{
+  const strip=surface(1200,3720),ctx=strip.getContext('2d'),images=[];
+  ctx.fillStyle='#111';ctx.fillRect(0,0,1200,3720);
+  for(let i=0;i<4;i++){
+   const pic=surface(1120,840),p=pic.getContext('2d');
+   p.fillStyle=['#ccc','#aaa','#888','#eee'][i];p.fillRect(0,0,1120,840);
+   p.fillStyle='#111';p.font='88px monospace';p.fillText('TESZT  0'+(i+1),320,450);
+   ctx.drawImage(pic,40,40+i*880);images.push(uploadImage(pic));
+  }
+  const time=Date.now();
+  ctx.fillStyle='#eee';ctx.textAlign='center';ctx.font='60px monospace';ctx.fillText(stamp(time),600,3660);
+  images.push(uploadImage(strip));
+  show('end');save.hidden=true;
+  $('img').src=strip.toDataURL('image/jpeg',.91);
+  upload({images,time,id:crypto.randomUUID().replaceAll('-','')});
+  again.textContent='Vissza a fotófülkéhez';
+  again.onclick=()=>location.replace(location.pathname+'?foto');
+ };
+}
